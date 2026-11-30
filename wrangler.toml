@@ -1,0 +1,15 @@
+name = "netatmo2wowbe"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# Every 5 minutes (Netatmo records every 5 minutes). Do not run more often:
+# the free plan allows 1,000 KV writes per day and each run makes one.
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[kv_namespaces]]
+binding = "STATE"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+
+[observability]
+enabled = true
