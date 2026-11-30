@@ -1,5 +1,7 @@
 # netatmo2wowbe
 
+**English** · [Nederlands](README.nl.md) · [Français](README.fr.md)
+
 Send the measurements of your **Netatmo weather station** to **[WOW-BE](https://wow.meteo.be)**, the weather
 observation website of the Belgian RMI (KMI/IRM), automatically, every 5 minutes.
 
@@ -8,6 +10,10 @@ humidity, air pressure and, if you have those modules, rain and wind.
 
 > **Not tested on a real station yet.** So far it has only been tested with simulated data. After setting it
 > up, check your station page on <https://wow.meteo.be> and the status page (step 6).
+
+> **Not affiliated with Netatmo.** This is an independent project. It is not made, endorsed or supported by
+> Netatmo. "Netatmo" is a trademark of Netatmo and is only used here to say which weather stations this tool
+> works with.
 
 ## What you need
 
