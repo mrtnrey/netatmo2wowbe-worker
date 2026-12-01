@@ -8,9 +8,6 @@ observation website of the Belgian RMI (KMI/IRM), automatically, every 5 minutes
 It runs for free on Cloudflare, so you don't need to keep a computer switched on. It sends temperature,
 humidity, air pressure and, if you have those modules, rain and wind.
 
-> **Not tested on a real station yet.** So far it has only been tested with simulated data. After setting it
-> up, check your station page on <https://wow.meteo.be> and the status page (step 6).
-
 > **Not affiliated with Netatmo.** This is an independent project. It is not made, endorsed or supported by
 > Netatmo. "Netatmo" is a trademark of Netatmo and is only used here to say which weather stations this tool
 > works with.

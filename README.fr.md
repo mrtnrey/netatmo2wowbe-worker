@@ -9,10 +9,6 @@ Envoyez automatiquement, toutes les 5 minutes, les mesures de votre **station m�
 Cela fonctionne gratuitement chez Cloudflare : inutile de laisser un ordinateur allumé. Sont envoyées la
 température, l'humidité et la pression atmosphérique, ainsi que la pluie et le vent si vous avez ces modules.
 
-> **Pas encore testé sur une vraie station.** Jusqu'ici, l'outil n'a été testé qu'avec des données simulées.
-> Après l'installation, vérifiez la page de votre station sur <https://wow.meteo.be> et la page de statut
-> (étape 6).
-
 > **Sans lien avec Netatmo.** Ceci est un projet indépendant. Il n'est ni réalisé, ni approuvé, ni soutenu par
 > Netatmo. « Netatmo » est une marque de Netatmo et n'est utilisée ici que pour indiquer avec quelles stations
 > météo cet outil fonctionne.

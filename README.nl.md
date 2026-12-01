@@ -9,9 +9,6 @@ Stuur de metingen van je **Netatmo-weerstation** automatisch, elke 5 minuten, na
 Het draait gratis bij Cloudflare, dus je hoeft geen computer aan te laten staan. Het verstuurt temperatuur,
 luchtvochtigheid en luchtdruk, en ook neerslag en wind als je die modules hebt.
 
-> **Nog niet getest op een echt station.** Tot nu toe is het alleen getest met gesimuleerde gegevens. Controleer
-> na de installatie je stationspagina op <https://wow.meteo.be> en de statuspagina (stap 6).
-
 > **Niet verbonden aan Netatmo.** Dit is een onafhankelijk project. Het is niet gemaakt, goedgekeurd of
 > ondersteund door Netatmo. "Netatmo" is een handelsmerk van Netatmo en wordt hier alleen gebruikt om aan te
 > geven met welke weerstations deze tool werkt.
