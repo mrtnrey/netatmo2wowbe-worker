@@ -10,7 +10,7 @@
  * Binding: a KV namespace with the variable name STATE.
  */
 
-const SOFTWARE_TYPE = "Netatmo2WowBE Worker 1.1";
+const SOFTWARE_TYPE = "Netatmo2WowBE Worker 1.2";
 const NETATMO_API = "https://api.netatmo.com";
 const WOWBE_URL = "https://wow.meteo.be/api/v2/send/wow";
 
@@ -217,20 +217,29 @@ export function calculateRainLastHour(measures) {
 // WOW-BE (WOW protocol: same parameters and units as Met Office WOW)
 // ---------------------------------------------------------------------------
 
+const HPA_PER_INHG = 33.8639;
+const MM_PER_INCH = 25.4;
+const KMH_PER_MPH = 1.609344;
+
+/**
+ * Converts to WOW units. The number of decimals keeps Netatmo's resolution after
+ * WOW-BE converts back: 0.01 °F ≈ 0.006 °C, 0.001 inHg ≈ 0.03 hPa (0.01 inHg would
+ * be 0.34 hPa), 0.001 in ≈ 0.03 mm, 0.001 mph ≈ 0.002 km/h.
+ */
 export function wowParameters(m) {
   const p = { dateutc: dateUtc(m.timestamp) };
-  const add = (name, value, convert = (x) => x) => {
-    if (value !== undefined) p[name] = String(Math.round(convert(value) * 100) / 100);
+  const add = (name, value, decimals, convert = (x) => x) => {
+    if (value !== undefined) p[name] = String(Number(convert(value).toFixed(decimals)));
   };
-  add("tempf", m.temperature, (celsius) => (celsius * 9) / 5 + 32);
-  add("humidity", m.humidity);
-  add("baromin", m.pressure, (hPa) => hPa * 0.02953);
-  add("rainin", m.rainLastHour, (mm) => mm / 25.4);
-  add("dailyrainin", m.dailyRain, (mm) => mm / 25.4);
-  add("windspeedmph", m.windStrength, (kmh) => kmh / 1.609);
-  add("winddir", m.windAngle);
-  add("windgustmph", m.gustStrength, (kmh) => kmh / 1.609);
-  add("windgustdir", m.gustAngle);
+  add("tempf", m.temperature, 2, (celsius) => (celsius * 9) / 5 + 32);
+  add("humidity", m.humidity, 0);
+  add("baromin", m.pressure, 3, (hPa) => hPa / HPA_PER_INHG);
+  add("rainin", m.rainLastHour, 3, (mm) => mm / MM_PER_INCH);
+  add("dailyrainin", m.dailyRain, 3, (mm) => mm / MM_PER_INCH);
+  add("windspeedmph", m.windStrength, 3, (kmh) => kmh / KMH_PER_MPH);
+  add("winddir", m.windAngle, 0);
+  add("windgustmph", m.gustStrength, 3, (kmh) => kmh / KMH_PER_MPH);
+  add("windgustdir", m.gustAngle, 0);
   return p;
 }
 

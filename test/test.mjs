@@ -1,6 +1,6 @@
 // Offline test: mocks Netatmo + WOW-BE + KV and runs one full cycle.
 import assert from "node:assert/strict";
-import worker, { run } from "../src/index.js";
+import worker, { run, wowParameters } from "../src/index.js";
 
 const now = Math.floor(Date.now() / 1000);
 const t = (minAgo) => String(now - minAgo * 60);
@@ -84,11 +84,11 @@ assert.equal(last.get("siteid"), "abc123");
 assert.equal(last.get("siteAuthenticationKey"), "999999");
 assert.equal(last.get("tempf"), "54.5");
 assert.equal(last.get("humidity"), "80");
-assert.equal(last.get("baromin"), "29.92");
-assert.equal(last.get("windspeedmph"), "6.22");
+assert.equal(last.get("baromin"), "29.92"); // 1013.2 hPa = 29.9198 inHg
+assert.equal(last.get("windspeedmph"), "6.214");
 assert.equal(last.get("winddir"), "200");
-assert.equal(last.get("windgustmph"), "11.19");
-assert.equal(last.get("dailyrainin"), "0.17");
+assert.equal(last.get("windgustmph"), "11.185");
+assert.equal(last.get("dailyrainin"), "0.165");
 assert.equal(last.get("rainin"), "0.02"); // 5 x 0.101 mm in the last hour
 assert.equal(wowCalls[0].get("rainin"), null); // oldest observation: no full hour of data
 assert.match(last.get("dateutc"), /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/);
@@ -120,6 +120,31 @@ assert.deepEqual(status.missingSettings, []);
 assert.equal(status.lastRun.failed, 1);
 const noKey = await (await worker.fetch(new Request("https://x/status"), { ...env, WOWBE_AUTH_KEY: "" })).json();
 assert.deepEqual(noKey.missingSettings, ["WOWBE_AUTH_KEY"]);
+
+// Resolution: after WOW-BE converts back to metric, Netatmo's steps must stay distinct
+// (0.1 °C, 0.1 hPa, 0.101 mm rain, 1 km/h wind) and land within a small error.
+const back = {
+  temperature: [(c) => ({ temperature: c }), "tempf", (f) => ((f - 32) * 5) / 9, 0.003],
+  pressure: [(h) => ({ pressure: h }), "baromin", (i) => i * 33.8639, 0.02],
+  rain: [(mm) => ({ rainLastHour: mm }), "rainin", (i) => i * 25.4, 0.013],
+  wind: [(k) => ({ windStrength: k }), "windspeedmph", (mph) => mph * 1.609344, 0.001],
+};
+const steps = {
+  temperature: [4.1, 4.2, 4.3, 4.4, -0.1, 0],
+  pressure: [1022.7, 1022.8, 1022.9, 1023, 1023.1, 1023.2],
+  rain: [0, 0.101, 0.202, 0.303, 0.404],
+  wind: [8, 9, 10, 11, 12, 13],
+};
+for (const [kind, [input, param, toMetric, maxError]] of Object.entries(back)) {
+  const seen = new Set();
+  for (const value of steps[kind]) {
+    const sent = wowParameters({ timestamp: 0, ...input(value) })[param];
+    const metric = toMetric(Number(sent));
+    assert.ok(Math.abs(metric - value) <= maxError, `${kind} ${value} -> ${param}=${sent} -> ${metric}`);
+    seen.add(sent);
+  }
+  assert.equal(seen.size, steps[kind].length, `${kind}: Netatmo steps merged into the same WOW value`);
+}
 
 // Manual endpoint is protected
 const forbidden = await worker.fetch(new Request("https://x/run?key=wrong"), env);
